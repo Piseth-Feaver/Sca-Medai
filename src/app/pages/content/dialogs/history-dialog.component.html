@@ -1,0 +1,131 @@
+<div class="flex justify-between">
+  <h2 mat-dialog-title>Content Details & History</h2>
+  <div mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Close</button>
+  </div>
+</div>
+<div mat-dialog-content class="min-w-[600px] min-h-[400px]">
+
+  <!-- Content Description Display -->
+  <div class="mb-4 p-4 bg-gray-50 border border-gray-100 rounded-lg">
+    <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1">Content Description</h3>
+    <p class="text-gray-800 font-medium text-lg">{{data.content.description}}</p>
+  </div>
+
+  <div class="py-4">
+    <div *ngIf="!historyRecords || historyRecords.length === 0"
+      class="flex flex-col items-center justify-center py-12 text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+      <mat-icon class="text-4xl w-10 h-10 mb-2 text-gray-300">history</mat-icon>
+      <p>No posting history available.</p>
+    </div>
+
+    <div *ngIf="historyRecords && historyRecords.length > 0" class="space-y-4">
+      <div *ngFor="let record of historyRecords" class="p-4 bg-white border border-gray-100 rounded-lg shadow-sm">
+        <!-- Date & Status Header -->
+        <div class="mb-3 border-b border-gray-50 pb-2 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <mat-icon class="text-gray-400 text-sm h-4 w-4">schedule</mat-icon>
+            <span class="text-sm font-semibold text-gray-600">{{record.created_at |
+              date:'medium'}}</span>
+            <span
+              class="text-xs text-indigo-600 font-medium ml-2 px-2 py-0.5 bg-indigo-50 rounded-md border border-indigo-100">{{getRecordPlatformNames(record)}}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border"
+            [ngClass]="{'bg-green-50 text-green-700 border-green-100': record.status === 'Success', 'bg-red-50 text-red-700 border-red-100': record.status === 'Failed', 'bg-blue-50 text-blue-700 border-blue-100': record.status === 'Progress'}">
+            {{record.status}}
+          </span>
+        </div>
+
+        <!-- Platforms List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between mt-2">
+            <h4 *ngIf="record.platforms && record.platforms.length > 0"
+              class="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+              <mat-icon class="text-[12px] h-[12px] w-[12px]">send</mat-icon>
+              Posting Destinations
+            </h4>
+            <button (click)="toggleExpand(record.id)"
+              class="flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 transition-colors">
+              <mat-icon class="text-[16px] h-[16px] w-[16px]">{{isExpanded(record.id) ?
+                'keyboard_arrow_up' : 'keyboard_arrow_down'}}</mat-icon>
+              {{isExpanded(record.id) ? 'Hide Destinations' : 'View Destinations'}}
+            </button>
+          </div>
+
+          <div *ngIf="isExpanded(record.id)" class="flex flex-col gap-3 animate-fade-in">
+            <!-- Show platforms if available -->
+            <div *ngIf="record.platforms && record.platforms.length > 0">
+              <div *ngFor="let platform of record.platforms"
+                class="flex items-center justify-between p-2.5 bg-gray-50 rounded-xl border border-gray-100">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-xl flex items-center justify-center bg-white shadow-sm border border-gray-50"
+                    [ngClass]="{'text-blue-600': platform.type === 'Facebook', 'text-sky-500': platform.type === 'Telegram'}">
+                    <svg *ngIf="platform.type === 'Facebook'" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z">
+                      </path>
+                    </svg>
+                    <svg *ngIf="platform.type === 'Telegram'" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <line x1="22" y1="2" x2="11" y2="13"></line>
+                      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="text-sm font-bold text-gray-800">{{getPlatformName(platform.platform_id,
+                      platform.type)}}</span>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span class="text-[9px] text-white px-1.5 py-0.5 rounded font-black uppercase tracking-tighter"
+                        [ngClass]="platform.type === 'Facebook' ? 'bg-blue-600' : 'bg-sky-500'">{{platform.type}}</span>
+                      <span class="text-[10px] text-gray-400 font-medium">ID:
+                        {{platform.platform_id}}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <!-- View Platform Link -->
+                  <a *ngIf="getPlatformLink(platform.platform_id, platform.type)"
+                    [href]="getPlatformLink(platform.platform_id, platform.type)" target="_blank"
+                    class="flex items-center gap-1.5 text-[11px] text-indigo-600 hover:text-indigo-800 font-bold bg-white border border-indigo-50 shadow-sm px-3 py-1.5 rounded-lg transition-all hover:shadow-md">
+                    <mat-icon class="text-[14px] h-[14px] w-[14px]">open_in_new</mat-icon>
+                    View
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Show message when no platforms are available -->
+            <div *ngIf="!record.platforms || record.platforms.length === 0"
+              class="flex flex-col items-center justify-center py-8 text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+              <mat-icon class="text-3xl w-8 h-8 mb-2 text-gray-300">info_outline</mat-icon>
+              <p class="text-sm font-medium">No destination platforms recorded</p>
+              <p class="text-xs mt-1">This content hasn't been posted to any platforms yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <mat-tab label="Media Gallery">
+      <ng-template matTabContent>
+        <div class="grid grid-cols-3 gap-4 py-4">
+          <div *ngFor="let item of mediaItems"
+            class="relative group rounded-lg overflow-hidden border border-gray-200 aspect-video bg-gray-50">
+            <img *ngIf="item.type === 'Image'" [src]="R2 + item.r2_key" class="w-full h-full object-cover">
+            <video *ngIf="item.type === 'Video'" [src]="R2 + item.r2_key" controls
+              class="w-full h-full object-cover"></video>
+            <span class="absolute top-2 right-2 px-2 py-0.5 text-xs font-bold rounded-full bg-white/90 shadow-sm">
+              {{item.type}}
+            </span>
+          </div>
+          <div *ngIf="mediaItems.length === 0" class="col-span-full py-12 text-center text-gray-400">
+            No media items.
+          </div>
+        </div>
+      </ng-template>
+    </mat-tab>
+
+  </div>

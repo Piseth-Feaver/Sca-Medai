@@ -1,0 +1,101 @@
+<div class="p-6">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800 tracking-tight">Telegram Channels</h2>
+        </div>
+        <button (click)="addItem()"
+            class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-semibold shadow-sm transition-all flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add Telegram Channel
+        </button>
+    </div>
+
+    <mat-card class="rounded-xl elevation-z2 overflow-hidden bg-white">
+        <table mat-table [dataSource]="(dataSource$ | async) || []" class="w-full">
+            <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 pl-6 bg-gray-50 h-14 w-24"> ID
+                </th>
+                <td mat-cell *matCellDef="let element" class="pl-6 text-gray-700 font-mono text-sm"> {{element.id}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 bg-gray-50 h-14"> Name </th>
+                <td mat-cell *matCellDef="let element" class="font-medium text-gray-800 text-base"> {{element.name}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="link">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 bg-gray-50 h-14"> Link </th>
+                <td mat-cell *matCellDef="let element">
+                    <a [href]="element.link" target="_blank"
+                        class="text-sky-600 hover:underline hover:text-sky-800 transition-colors text-sm">
+                        {{element.link}}
+                    </a>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="botId">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 bg-gray-50 h-14"> Bot ID </th>
+                <td mat-cell *matCellDef="let element" class="text-gray-600 font-mono text-xs"> {{element.chat_id}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="isActive">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 bg-gray-50 h-14"> Status </th>
+                <td mat-cell *matCellDef="let element">
+                    <div class="px-2.5 py-1 rounded-full text-xs font-bold border flex items-center gap-1.5 w-fit cursor-pointer"
+                        (click)="dashboardService.toggleTelegramStatus(element.id)"
+                        [ngClass]="{'bg-green-50 text-green-700 border-green-200': element.status === 'active', 'bg-gray-100 text-gray-500 border-gray-200': element.status === 'inactive'}">
+                        <div class="w-1.5 h-1.5 rounded-full"
+                            [ngClass]="{'bg-green-500': element.status === 'active', 'bg-gray-400': element.status === 'inactive'}">
+                        </div>
+                        {{element.status === 'active' ? 'Active' : 'Inactive'}}
+                    </div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="post">
+                <th mat-header-cell *matHeaderCellDef
+                    class="font-bold text-gray-600 pr-6 bg-gray-50 h-14 w-48 text-right"> Actions </th>
+                <td mat-cell *matCellDef="let element" class="pr-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button (click)="editItem(element)"
+                            class="p-2 text-gray-500 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition-colors"
+                            title="Edit">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                        </button>
+                        <button (click)="deleteItem(element.id)"
+                            class="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path
+                                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                </path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns" class="border-b border-gray-100"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                class="hover:bg-gray-50 transition-colors h-16 border-b border-gray-50 last:border-0 cursor-default">
+            </tr>
+        </table>
+    </mat-card>
+</div>

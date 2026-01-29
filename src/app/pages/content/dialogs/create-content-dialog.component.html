@@ -1,0 +1,16 @@
+<h2 mat-dialog-title>{{ isEditing ? 'Edit Content' : 'Create New Content' }}</h2>
+<div mat-dialog-content class="min-w-[500px]">
+
+    <!-- Description Input -->
+    <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Description</mat-label>
+        <textarea matInput [(ngModel)]="description" rows="6" placeholder="What's on your mind?"></textarea>
+    </mat-form-field>
+
+</div>
+<div mat-dialog-actions align="end" class="gap-2">
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button mat-raised-button color="primary" (click)="save()" [disabled]="!description">
+        {{ isEditing ? 'Update Post' : 'Create Post' }}
+    </button>
+</div>

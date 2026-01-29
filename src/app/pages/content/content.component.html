@@ -1,0 +1,109 @@
+<div class="p-6">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800 tracking-tight">Content Management</h2>
+        </div>
+        <div class="flex gap-3">
+            <button (click)="createContent()"
+                class="px-5 py-2.5 bg-gray-900 hover:bg-black text-white rounded-xl font-semibold shadow-sm transition-all flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Create Content
+            </button>
+            <button (click)="postSelected()" [disabled]="selection.selected.length === 0"
+                class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 disabled:cursor-not-allowed text-white rounded-xl font-semibold shadow-sm transition-all flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 2L11 13"></path>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                </svg>
+                Post Selected ({{selection.selected.length}})
+            </button>
+        </div>
+    </div>
+
+    <mat-card class="rounded-xl elevation-z2 overflow-hidden bg-white">
+        <table mat-table [dataSource]="(dataSource$ | async) || []" class="w-full">
+            <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef class="w-12 bg-gray-50 pl-6 h-14">
+                    <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                        [checked]="selection.hasValue() && isAllSelected()"
+                        [indeterminate]="selection.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                </th>
+                <td mat-cell *matCellDef="let row" class="pl-6">
+                    <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selection.toggle(row.id) : null"
+                        [checked]="selection.isSelected(row.id)">
+                    </mat-checkbox>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 pl-4 bg-gray-50 h-14 w-24"> ID
+                </th>
+                <td mat-cell *matCellDef="let element" class="pl-6 text-gray-700 font-mono text-sm"> {{element.id}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 pl-4 bg-gray-50 h-14 w-1/2">
+                    Description
+                </th>
+                <td mat-cell *matCellDef="let element" class="pl-4 text-gray-700"> {{element.description}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 pl-4 bg-gray-50 h-14"> Media </th>
+                <td mat-cell *matCellDef="let element" class="pl-4 text-gray-700">
+                    <div class="flex items-center gap-2 cursor-pointer hover:bg-gray-100 p-1 rounded-lg transition-colors group"
+                        (click)="openMediaDialog(element)" title="Manage Media">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                            [ngClass]="element.type === 'Video' ? 'bg-purple-50 text-purple-600 group-hover:bg-purple-100' : 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100'">
+                            <span *ngIf="element.type === 'Video'"
+                                class="material-icons-outlined text-sm">videocam</span>
+                            <span *ngIf="element.type === 'Image'" class="material-icons-outlined text-sm">image</span>
+                        </div>
+                        <span
+                            class="text-xs font-semibold uppercase tracking-wider text-gray-500 group-hover:text-gray-700">{{element.type}}</span>
+                    </div>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 pr-6 bg-gray-50 h-14 text-right">
+                    Actions </th>
+                <td mat-cell *matCellDef="let element" class="pr-6 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button (click)="editContent(element)"
+                            class="px-2 py-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-md transition-colors"
+                            title="Edit Content">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                        </button>
+                        <button (click)="openHistoryDialog(element)"
+                            class="px-3 py-1.5 border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-md text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="text-gray-500">
+                                <path d="M3 3v5h5"></path>
+                                <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path>
+                                <path d="M12 7v5l4 2"></path>
+                            </svg>
+                            History
+                        </button>
+                    </div>
+                </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns" class="border-b border-gray-100"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                class="hover:bg-gray-50 transition-colors h-16 border-b border-gray-50 last:border-0 cursor-default">
+            </tr>
+        </table>
+    </mat-card>
+</div>

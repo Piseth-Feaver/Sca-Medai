@@ -1,0 +1,56 @@
+<div class="p-6">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-800 tracking-tight">Media Library</h2>
+            <p class="text-gray-500 mt-1">Organize your images and video assets</p>
+        </div>
+    </div>
+
+    <mat-card class="rounded-xl elevation-z2 overflow-hidden bg-white">
+        <table mat-table [dataSource]="(dataSource$ | async) || []" class="w-full">
+            <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 pl-6 bg-gray-50 h-14 w-24"> ID
+                </th>
+                <td mat-cell *matCellDef="let element" class="pl-6 text-gray-700 font-mono text-sm"> {{element.id}}
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef class="font-bold text-gray-600 pr-6 bg-gray-50 h-14"> Type </th>
+                <td mat-cell *matCellDef="let element" class="pr-6">
+                    <div class="flex items-center gap-3">
+                        <div [ngClass]="{
+                 'bg-green-100 text-green-600': element.type === 'Image',
+                 'bg-red-100 text-red-600': element.type === 'Video'
+               }" class="p-2 rounded-lg">
+                            <svg *ngIf="element.type === 'Image'" xmlns="http://www.w3.org/2000/svg" width="18"
+                                height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            <svg *ngIf="element.type === 'Video'" xmlns="http://www.w3.org/2000/svg" width="18"
+                                height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                            </svg>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-sm font-semibold border" [ngClass]="{
+                    'bg-green-50 text-green-700 border-green-200': element.type === 'Image',
+                    'bg-red-50 text-red-700 border-red-200': element.type === 'Video'
+                  }">
+                            {{element.type}}
+                        </span>
+                    </div>
+                </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns" class="border-b border-gray-100"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                class="hover:bg-gray-50 transition-colors h-16 border-b border-gray-50 last:border-0 cursor-default">
+            </tr>
+        </table>
+    </mat-card>
+</div>

@@ -1,0 +1,66 @@
+<h2>
+    <div class="flex items-center justify-between">
+        <span mat-dialog-title>Media Manager</span>
+        <button mat-icon-button class="mr-4" mat-dialog-close>
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+</h2>
+
+<mat-dialog-content class="min-w-[550px]">
+    <div class="mb-4">
+        <p class="text-sm text-gray-500">Manage media for content <strong>#{{data.content.id}}</strong></p>
+    </div>
+
+    <mat-progress-bar *ngIf="uploading" mode="indeterminate" class="mb-6"></mat-progress-bar>
+
+    <!-- Images Section -->
+    <div class="mb-8">
+        <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+            <mat-icon class="text-emerald-500">image</mat-icon>
+            Images ({{images.length}})
+        </h3>
+        <div class="media-grid">
+            <div *ngFor="let item of images" class="media-item group">
+                <img [src]="R2 + item.r2_key" alt="Media image">
+                <button class="remove-btn opacity-0 group-hover:opacity-100 transition-opacity"
+                    (click)="deleteMedia(item.id)">
+                    <mat-icon class="text-sm">delete</mat-icon>
+                </button>
+            </div>
+            <!-- Add Image Card -->
+            <div class="media-item upload-card" (click)="imageInput.click()">
+                <mat-icon class="text-3xl mb-1">add_a_photo</mat-icon>
+                <span class="text-xs font-semibold text-center">Add Image</span>
+                <input #imageInput type="file" hidden (change)="onFileSelected($event, 'Image')" accept="image/*">
+            </div>
+        </div>
+    </div>
+
+    <!-- Videos Section -->
+    <div class="mb-4">
+        <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+            <mat-icon class="text-purple-500">videocam</mat-icon>
+            Videos ({{videos.length}})
+        </h3>
+        <div class="media-grid">
+            <div *ngFor="let item of videos" class="media-item group">
+                <video [src]="R2 + item.r2_key" controls></video>
+                <button class="remove-btn opacity-0 group-hover:opacity-100 transition-opacity"
+                    (click)="deleteMedia(item.id)">
+                    <mat-icon class="text-sm">delete</mat-icon>
+                </button>
+            </div>
+            <!-- Add Video Card -->
+            <div class="media-item upload-card border-purple-200" (click)="videoInput.click()">
+                <mat-icon class="text-3xl mb-1">video_call</mat-icon>
+                <span class="text-xs font-semibold text-center">Add Video</span>
+                <input #videoInput type="file" hidden (change)="onFileSelected($event, 'Video')" accept="video/*">
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="loading" class="flex justify-center p-8">
+        <mat-spinner diameter="40"></mat-spinner>
+    </div>
+</mat-dialog-content>
